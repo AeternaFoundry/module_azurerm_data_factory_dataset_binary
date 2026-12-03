@@ -72,6 +72,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.data_factory_dataset_binaries : (
+        !can(regex("^[-.+?/<>*%&:\\\\]+$", v.name))
+      )
+    ])
+    error_message = "any of '-' '.', '+', '?', '/', '<', '>', '*', '%', '&', ':', '\\', are not allowed"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.data_factory_dataset_binaries : (
         length(v.linked_service_name) > 0
       )
     ])
@@ -157,6 +165,14 @@ EOT
     ])
     error_message = "must be one of: Optimal, Fastest"
   }
-  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.data_factory_dataset_binaries : (
+        v.compression == null || (contains(["BZip2", "Deflate", "GZip", "Tar", "TarGZip", "ZipDeflate"], v.compression.type))
+      )
+    ])
+    error_message = "must be one of: BZip2, Deflate, GZip, Tar, TarGZip, ZipDeflate"
+  }
+  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
